@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1016">
+<title>SMALL LANGUAGE — watch a tiny model learn to write</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1016;--panel:#101820;--panel2:#16212d;--line:#2a3a4a;--text:#f5f9fc;--muted:#b8c7d4;--faint:#8fa2b3;--teal:#5eead4;--amber:#fbbf24;--purple:#a78bfa;--red:#fb7185;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans)}body{overflow:hidden;font-size:16px}button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:not-allowed;opacity:.45}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:3px}svg{display:block}::selection{background:#276b65;color:#fff}::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-thumb{background:#33465a;border-radius:6px}::-webkit-scrollbar-track{background:transparent}
+.v-title-card{position:fixed;inset:0;z-index:50;background:radial-gradient(1200px 700px at 50% 35%,#12202b 0%,#0b1016 65%);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .6s ease,visibility .6s}.v-title-card.hide{opacity:0;visibility:hidden}.v-title-kicker{font:600 clamp(12px,1.4vw,18px) var(--mono);letter-spacing:.28em;color:var(--teal);margin-bottom:18px}.v-title-card h1{margin:0;font-size:clamp(44px,8vw,104px);letter-spacing:.06em;font-weight:800;line-height:1}.v-title-card h1 span{color:var(--teal)}.v-title-card p{margin:22px 0 10px;font-size:clamp(20px,3vw,36px);font-weight:600}.v-title-sub{color:var(--muted);font-size:clamp(15px,1.8vw,22px)}.v-title-bar{width:min(420px,70vw);height:4px;background:#223140;border-radius:4px;margin:34px auto 0;overflow:hidden}.v-title-bar i{display:block;height:100%;width:40%;background:var(--teal);border-radius:4px;animation:titleSweep 1.6s ease-in-out infinite}@keyframes titleSweep{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+.v-top{height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px;border-bottom:1px solid var(--line);background:#0d141c}.v-brand{font-weight:800;letter-spacing:.18em;font-size:clamp(14px,1.4vw,20px);white-space:nowrap}.v-brand span{color:var(--teal)}.v-top-right{display:flex;align-items:center;gap:12px}.v-live{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:600 13px var(--mono);color:var(--muted);white-space:nowrap}.v-live .dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}.v-live.running{color:var(--teal);border-color:#2b5b53}.v-live.running .dot{background:var(--teal);animation:pulse 1.8s infinite}.v-live.error{color:var(--red)}@keyframes pulse{50%{opacity:.35}}.v-controls-btn{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:9px 14px;font-size:14px;font-weight:600}.v-controls-btn:hover{border-color:#3c5265;background:#20303e}
+.v-app{height:calc(100dvh - 64px);max-width:1920px;margin:0 auto;padding:16px 24px 18px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;min-height:0}.v-status{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}.v-counter{display:flex;flex-direction:column;gap:2px;min-width:150px}.v-counter-label{font:700 12px var(--mono);letter-spacing:.18em;color:var(--faint)}.v-counter strong{font:700 clamp(40px,6vh,72px)/1 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.v-counter-sub{font-size:14px;color:var(--muted)}.v-progress-wrap{min-width:0}.v-progress-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:10px}.v-progress-top span:first-child{font-size:clamp(18px,2.4vh,28px);font-weight:700;line-height:1.25}.v-progress-top span:last-child{font:700 clamp(16px,2vh,22px) var(--mono);color:var(--teal);white-space:nowrap}.v-progress{height:10px;background:#1b2836;border:1px solid var(--line);border-radius:999px;overflow:hidden}.v-progress i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#2dd4bf,#5eead4);border-radius:999px;transition:width .25s linear}.v-progress-note{margin-top:8px;color:var(--muted);font-size:clamp(13px,1.6vh,16px)}
+.v-hero{position:relative;display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.6fr);gap:16px;min-height:0}.v-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vh,26px);display:flex;flex-direction:column;min-height:0;min-width:0}.v-now{border-color:#2b5b53;background:linear-gradient(160deg,#12212a,#101820 60%)}.v-card-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.v-card-head h2{margin:0;font-size:clamp(17px,2.2vh,24px);font-weight:700}.v-tag{font:700 12px var(--mono);letter-spacing:.12em;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#0d151e}.v-tag-now{color:#09251f;background:var(--teal);border-color:var(--teal)}.v-card-label{margin:8px 0 14px;color:var(--muted);font-size:clamp(14px,1.8vh,18px)}.v-sample{font-family:var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:0;overflow:hidden}.v-sample-then{font-size:clamp(17px,2.5vh,28px);line-height:1.55;color:#9fb0bf}.v-sample-now{font-size:clamp(26px,4.2vh,50px);line-height:1.45;color:#fff;flex:1}.v-prompt{color:var(--teal);white-space:nowrap}.v-caret{display:inline-block;width:.55ch;height:1em;background:var(--teal);vertical-align:-.12em;margin-left:2px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}.v-hero.flash .v-now{animation:gentleFlash 1.2s ease-out}@keyframes gentleFlash{0%{box-shadow:0 0 0 0 #5eead400}25%{box-shadow:0 0 0 3px #5eead455,0 0 44px #5eead422}100%{box-shadow:0 0 0 0 #5eead400}}.v-milestone{position:absolute;bottom:12px;left:50%;transform:translateX(-50%) translateY(8px);z-index:5;background:#0d2b27ee;border:1px solid #2b5b53;color:var(--teal);font-weight:700;font-size:clamp(15px,2vh,22px);padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92%;text-align:center}.v-milestone.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.v-instruments{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;height:clamp(150px,24vh,260px);min-height:0}.v-panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}.v-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 8px;flex-wrap:wrap}.v-panel-head h2{margin:0;font-size:clamp(14px,1.8vh,18px);font-weight:700;line-height:1.25}.v-panel-head h2 span{color:var(--muted);font-weight:500}.v-legend{display:flex;gap:12px;font-size:12px;color:var(--muted);white-space:nowrap}.v-legend span{display:flex;align-items:center;gap:6px}.v-legend i{width:16px;height:3px;background:var(--teal);border-radius:2px}.v-legend i.dashed{height:0;background:none;border-top:3px dashed var(--amber)}.v-chart{position:relative;flex:1;min-height:0;padding:0 10px 8px}.v-chart canvas{width:100%;height:100%;display:block}.v-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:14px;pointer-events:none}.v-selects{display:flex;gap:6px}.v-selects select{background:#0e161f;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:4px 6px;font-size:12px}.v-attention{position:relative;flex:1;min-height:0;margin:0 10px}.v-attention canvas{width:100%;height:100%;display:block}.v-tooltip{position:absolute;display:none;pointer-events:none;background:#080e15;border:1px solid #3a5063;border-radius:6px;padding:6px 8px;font:12px var(--mono);color:var(--text);z-index:5;white-space:nowrap}.v-scale{display:flex;align-items:center;gap:8px;padding:6px 14px 10px;font-size:12px;color:var(--faint)}.v-scale i{flex:1;height:5px;border-radius:3px;background:linear-gradient(90deg,#14232e,#1d5a5b,#5eead4)}.v-inside-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0;padding:0 12px 12px}.v-mini-viz{min-width:0;min-height:0;display:flex;flex-direction:column}.v-mini-viz p{margin:0 0 6px;font-size:12px;line-height:1.35;color:var(--muted)}.v-mini-viz > canvas{width:100%;flex:1;min-height:0;display:block}.v-weights{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1;min-height:0}.v-weights>div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.v-weights canvas{width:100%;max-width:72px;aspect-ratio:1;border:1px solid var(--line);border-radius:4px;image-rendering:pixelated}.v-weights span{font-size:11px;color:var(--faint)}.v-drift{margin-top:6px;font-size:12px;color:var(--faint)}.v-drift strong{color:var(--purple);font-weight:600}
+.v-drawer{position:fixed;top:76px;right:16px;bottom:16px;width:min(390px,calc(100vw - 32px));z-index:40;background:#0e161f;border:1px solid #34485a;border-radius:14px;box-shadow:0 24px 80px #000a;display:flex;flex-direction:column;overflow:hidden}.v-drawer[hidden]{display:none}.v-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}.v-drawer-head h2{margin:0;font-size:18px}.v-drawer-close{border:1px solid var(--line);background:var(--panel2);border-radius:8px;width:34px;height:34px;font-size:18px;line-height:1}.v-drawer-body{padding:16px 18px;overflow-y:auto}.v-drawer-note{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.5}.v-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px}.v-btn{border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:10px 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}.v-btn:hover:not(:disabled){background:#20303e;border-color:#3c5265}.v-btn.primary{background:var(--teal);border-color:var(--teal);color:#09251f}.v-btn.primary:hover:not(:disabled){background:#8af3e2}.v-btn svg{width:15px;height:15px}.v-btn.icon{width:42px;padding:10px}.v-secondary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.v-secondary .v-btn{font-size:13px;color:var(--muted);font-weight:500}.v-gradient{display:flex;align-items:center;gap:7px;color:var(--teal);font:12px var(--mono);padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:14px}.v-gradient.failed{color:var(--red)}.v-control{margin-bottom:16px}.v-control-label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;color:#d7e2ec}.v-control-label output{font:12px var(--mono);color:var(--teal);background:#17312f;padding:3px 6px;border-radius:5px;white-space:nowrap}.v-help{font-size:12px;color:var(--faint);line-height:1.45;margin-top:6px}.v-help.pending{color:var(--amber)}input[type=range]{appearance:none;width:100%;height:5px;background:#2a3948;border-radius:4px;margin:6px 0;accent-color:var(--teal);cursor:pointer}input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:var(--teal);border:2px solid #102a27;box-shadow:0 0 0 1px var(--teal)}input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--teal);border:2px solid #102a27}.v-range-ends{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--faint);margin-top:3px}.v-divider{height:1px;background:var(--line);margin:16px 0}.v-prompt-input{width:100%;resize:none;height:64px;background:#0b131c;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px 12px;font:14px/1.5 var(--mono)}.v-prompt-row{display:flex;gap:8px;align-items:stretch}.v-prompt-row .v-prompt-input{flex:1}.v-prompt-row .v-btn{white-space:nowrap}.v-inline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:13px;color:var(--muted)}.v-inline select{background:#0e161f;border:1px solid var(--line);color:#d7e2ec;border-radius:6px;padding:6px 8px;font-size:13px}.v-spec{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding:12px;background:#0d151e;border:1px solid #1e2c39;border-radius:8px}.v-spec span{display:block;color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.v-spec strong{font:13px var(--mono);font-weight:500;color:#d7e2ec}.v-text-btn{border:0;background:none;color:var(--teal);padding:0;font-size:13px;font-weight:600}.v-text-btn:hover{text-decoration:underline}.v-corpus-summary{margin-top:14px;font-size:13px;color:var(--muted);line-height:1.6}.v-mini-charts{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}.v-mini-chart .v-panel-head{padding:10px 12px 6px}.v-mini-chart .v-chart{height:90px;flex:none}.v-chart-value{font:12px var(--mono);color:var(--teal)}.v-chart-value.purple{color:var(--purple)}.v-history{margin-top:14px}.v-history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;color:var(--muted)}.v-history-list{max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:#0b131c}.v-sample-entry{padding:10px 12px;border-bottom:1px solid #202d3a}.v-sample-entry:last-child{border-bottom:0}.v-sample-meta{display:flex;gap:8px;align-items:center;font:11px var(--mono);color:var(--faint);margin-bottom:6px}.v-step-tag{color:var(--teal)}.v-sample-loss{margin-left:auto}.v-sample-text{font:12px/1.6 var(--mono);color:#c9d5df;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.v-sample-text .v-prompt-part{color:var(--teal)}.v-sample-placeholder{padding:14px 12px;color:var(--faint);font-size:12px}
+.v-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(15px);background:#1b2a37;border:1px solid #3a5266;color:var(--text);padding:11px 18px;border-radius:9px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw}.v-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+dialog{background:var(--panel);color:var(--text);border:1px solid #34485a;border-radius:14px;padding:0;width:min(760px,calc(100vw - 36px));max-height:85dvh;box-shadow:0 24px 100px #0009}dialog::backdrop{background:#050a10bb;backdrop-filter:blur(4px)}.v-dialog-head{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--line)}.v-dialog-head h2{font-size:20px;margin:0}.v-dialog-body{padding:20px 24px;overflow-y:auto;max-height:calc(85dvh - 75px);color:var(--muted);font-size:15px;line-height:1.75}.v-dialog-body h3{color:var(--text);font-size:16px;margin:20px 0 7px}.v-dialog-body h3:first-child{margin-top:0}.v-dialog-body p{margin:0 0 12px}.v-dialog-stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.v-dialog-stat{background:#0d151e;border:1px solid var(--line);border-radius:8px;padding:10px 14px;flex:1}.v-dialog-stat strong{display:block;color:var(--text);font:18px var(--mono);margin-bottom:3px}.v-dialog-stat span{font-size:12px}.v-vocab-list{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 18px}.v-vocab-chip{font:12px var(--mono);border:1px solid var(--line);background:#0d151e;border-radius:5px;padding:4px 7px;color:var(--teal)}.v-vocab-chip small{color:var(--faint);font-size:10px;margin-left:5px}.v-corpus-preview{font:12px/1.8 var(--mono);white-space:pre-wrap;background:#0b131c;border:1px solid var(--line);border-radius:8px;padding:15px;max-height:280px;overflow:auto;color:#b8c8d6}.v-dialog-tabs{display:flex;gap:7px;margin-bottom:14px}.v-dialog-tabs button{border:1px solid var(--line);background:#0d151e;color:var(--muted);border-radius:6px;padding:6px 10px;font-size:13px}.v-dialog-tabs button.active{color:var(--teal);border-color:#2b5b53}
+@media(min-width:1550px){.v-app{padding:20px 32px 22px;gap:18px}.v-instruments{height:clamp(180px,25vh,300px)}}
+@media(max-aspect-ratio:4/5),(max-width:900px){body{overflow:hidden}.v-top{height:56px;padding:0 16px}.v-app{height:calc(100dvh - 56px);padding:12px 14px 14px;gap:10px;grid-template-rows:auto minmax(0,1fr) auto}.v-status{grid-template-columns:1fr 1fr;gap:10px}.v-counter{min-width:0}.v-counter strong{font-size:clamp(30px,5vh,48px)}.v-counter-sub{font-size:12px}.v-progress-wrap{grid-column:1/-1;order:3}.v-progress-top span:first-child{font-size:clamp(16px,2.2vh,22px)}.v-progress-note{display:none}.v-hero{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:10px}.v-then{max-height:24vh}.v-card{padding:14px}.v-card-label{margin:6px 0 10px}.v-sample-then{font-size:clamp(13px,1.8vh,18px)}.v-sample-now{font-size:clamp(22px,3.6vh,40px)}.v-instruments{grid-template-columns:1fr 1fr;height:clamp(130px,20vh,200px)}.v-inside-panel{display:none}.v-milestone{font-size:14px;padding:8px 14px}}
+@media(max-width:680px){.v-top{gap:8px;padding:0 12px}.v-top-right{gap:8px}.v-brand{font-size:12px;letter-spacing:.08em}.v-live{font-size:10px;padding:5px 8px;gap:6px}.v-controls-btn{font-size:11px;padding:6px 8px}.v-instruments{grid-template-columns:1fr;height:clamp(120px,18vh,170px)}.v-attention-panel{display:none}.v-then{max-height:22vh}.v-then .v-card-label{display:none}.v-card{padding:12px}.v-card-head h2{font-size:16px}.v-card-label{font-size:12px;margin:4px 0 8px}.v-sample-now{font-size:clamp(14px,2.2vh,20px)}.v-milestone{top:auto;bottom:10px}.v-drawer{top:64px;right:10px;bottom:10px;width:calc(100vw - 20px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="v-title-card" id="titleCard" aria-hidden="true">
+  <div>
+    <div class="v-title-kicker">A LIVE LEARNING EXPERIMENT</div>
+    <h1>SMALL <span>LANGUAGE</span></h1>
+    <p>Watch a tiny model learn to write.</p>
+    <div class="v-title-sub" id="titleSub">No clicks. No sound. Just practice.</div>
+    <div class="v-title-bar"><i></i></div>
+  </div>
+</div>
+<header class="v-top">
+  <div class="v-brand">SMALL <span>LANGUAGE</span></div>
+  <div class="v-top-right">
+    <div class="v-live" id="runStatus"><span class="dot"></span><span id="statusText">Getting ready…</span></div>
+    <button class="v-controls-btn" id="controlsToggle" aria-expanded="false" aria-controls="controlsDrawer">Controls</button>
+  </div>
+</header>
+<main class="v-app">
+  <section class="v-status" aria-label="Run progress">
+    <div class="v-counter"><span class="v-counter-label">STEP</span><strong id="bigStep">0</strong><span class="v-counter-sub">practice rounds</span></div>
+    <div class="v-progress-wrap">
+      <div class="v-progress-top"><span id="stageCaption">It starts knowing nothing: random letters.</span><span id="progressPct">0%</span></div>
+      <div class="v-progress" role="progressbar" aria-label="Run progress" aria-valuemin="0" aria-valuemax="3000" aria-valuenow="0" id="progressTrack"><i id="progressBar"></i></div>
+      <div class="v-progress-note" id="progressNote">It practices on local fables and rhymes. Nothing is downloaded.</div>
+    </div>
+    <div class="v-counter"><span class="v-counter-label">TIME LEARNING</span><strong id="bigTime">00:00</strong><span class="v-counter-sub" id="tpsNote">0 letters/sec</span></div>
+  </section>
+  <section class="v-hero" id="hero" aria-label="Before and after writing samples">
+    <div class="v-milestone" id="milestone" role="status" aria-live="polite"></div>
+    <article class="v-card v-then">
+      <div class="v-card-head"><span class="v-tag">STEP 0</span><h2>Before it learned anything</h2></div>
+      <p class="v-card-label">Random letters. No words yet.</p>
+      <div class="v-sample v-sample-then"><span class="v-prompt" id="thenPrompt"></span><span id="thenText">…</span></div>
+    </article>
+    <article class="v-card v-now">
+      <div class="v-card-head"><span class="v-tag v-tag-now" id="nowTag">STEP 0</span><h2>What it writes now</h2></div>
+      <p class="v-card-label" id="nowLabel">Same starting words. Watch the ending change.</p>
+      <div class="v-sample v-sample-now"><span class="v-prompt" id="nowPrompt"></span><span id="nowText"></span><span class="v-caret" id="caret"></span></div>
+    </article>
+  </section>
+  <section class="v-instruments" aria-label="Live learning views">
+    <article class="v-panel v-loss-panel">
+      <div class="v-panel-head"><h2>How wrong its guesses are <span>(lower is better)</span></h2><div class="v-legend"><span><i></i>practice text</span><span><i class="dashed"></i>new text</span></div></div>
+      <div class="v-chart"><canvas id="lossChart" aria-label="How wrong the model's guesses are over practice rounds, lower is better"></canvas><div class="v-empty" id="lossEmpty">Waiting for the first practice round…</div></div>
+    </article>
+    <article class="v-panel v-attention-panel">
+      <div class="v-panel-head"><h2>Which earlier letters it looks at</h2><div class="v-selects"><select id="layerSelect" aria-label="Attention layer: depth of looking"></select><select id="headSelect" aria-label="Attention head: one way of looking"></select></div></div>
+      <div class="v-attention"><canvas id="attentionCanvas" aria-label="Which earlier letters the model looks at"></canvas><div class="v-tooltip" id="attentionTooltip"></div></div>
+      <div class="v-scale"><span>less</span><i></i><span>more</span></div>
+    </article>
+    <article class="v-panel v-inside-panel">
+      <div class="v-panel-head"><h2>Inside its tiny memory</h2></div>
+      <div class="v-inside-grid">
+        <div class="v-mini-viz"><p>Letter map: similar letters sit closer</p><canvas id="embeddingCanvas" aria-label="Letter map"></canvas></div>
+        <div class="v-mini-viz"><p>Small pieces of memory, changing</p><div class="v-weights"><div><canvas id="weightEmb" width="32" height="32" aria-label="Letter memory weights"></canvas><span>letters</span></div><div><canvas id="weightQkv" width="32" height="32" aria-label="Looking weights"></canvas><span>looking</span></div><div><canvas id="weightMlp" width="32" height="32" aria-label="Thinking weights"></canvas><span>thinking</span></div></div><div class="v-drift">changed <strong id="weightDrift">0%</strong></div></div>
+      </div>
+    </article>
+  </section>
+</main>
+<aside class="v-drawer" id="controlsDrawer" hidden aria-label="Training controls">
+  <div class="v-drawer-head"><h2>Controls</h2><button class="v-drawer-close" id="controlsClose" aria-label="Close controls">×</button></div>
+  <div class="v-drawer-body">
+    <p class="v-drawer-note">The story runs by itself. Here you can pause, reset, or change how it practices.</p>
+    <div class="v-actions"><button class="v-btn primary" id="startBtn" disabled><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="startIcon" d="M4 2.5v11l9-5.5z"/></svg><span id="startLabel">Start training</span></button><button class="v-btn icon" id="resetBtn" title="Reset to fresh random weights" aria-label="Reset training" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6a5.3 5.3 0 1 1-.2 4M3 2v4h4"/></svg></button></div>
+    <div class="v-secondary"><button class="v-btn" id="stepBtn" disabled>One practice round</button><button class="v-btn" id="sampleBtn" disabled>Write now</button></div>
+    <div class="v-gradient" id="gradientCheck" title="Numerical central-difference checks of every autograd primitive"><span>✓</span><span id="gradientText">math check: running</span></div>
+    <div class="v-control"><label class="v-control-label" for="lrSlider">How big each practice adjustment is <output id="lrOutput">0.0040</output></label><input type="range" id="lrSlider" min="0.0001" max="0.008" step="0.0001" value="0.004"><div class="v-range-ends"><span>tiny</span><span>bold</span></div><div class="v-help">Learning rate. Too high can make it wobble; too low is slow.</div></div>
+    <div class="v-control"><label class="v-control-label" for="batchSlider">Examples practiced at once <output id="batchOutput">8</output></label><input type="range" id="batchSlider" min="1" max="16" step="1" value="8"><div class="v-range-ends"><span>1</span><span>16</span></div><div class="v-help">Each example is 64 letters long.</div></div>
+    <div class="v-control"><label class="v-control-label" for="sizeSlider">How big the model is <output id="sizeOutput">2L · 64D</output></label><input type="range" id="sizeSlider" min="0" max="2" step="1" value="0"><div class="v-range-ends"><span>Small</span><span>Medium</span><span>Large</span></div><div class="v-help" id="sizeHelp">Reset to apply a new size.</div></div>
+    <div class="v-control"><label class="v-control-label" for="tempSlider">How adventurous its writing is <output id="tempOutput">0.70</output></label><input type="range" id="tempSlider" min="0.2" max="1.5" step="0.05" value="0.7"><div class="v-range-ends"><span>safer</span><span>stranger</span></div><div class="v-help">Temperature: lower repeats safe letters, higher takes risks.</div></div>
+    <div class="v-divider"></div>
+    <div class="v-control"><label class="v-control-label" for="promptInput">Starting words for its writing</label><div class="v-prompt-row"><textarea class="v-prompt-input" id="promptInput" rows="2">The little fox</textarea><button class="v-btn" id="generateBtn" disabled>Write</button></div></div>
+    <div class="v-inline"><label for="sampleEvery">Write every</label><select id="sampleEvery"><option value="10">10 rounds</option><option value="25" selected>25 rounds</option><option value="50">50 rounds</option><option value="100">100 rounds</option></select></div>
+    <div class="v-inline"><label for="sampleLength">Writing length</label><select id="sampleLength"><option value="80">80 letters</option><option value="140" selected>140 letters</option><option value="200">200 letters</option><option value="300">300 letters</option></select></div>
+    <div class="v-mini-charts">
+      <article class="v-panel v-mini-chart"><div class="v-panel-head"><h2>How fast it practices</h2><span class="v-chart-value" id="tpsChartValue">0</span></div><div class="v-chart"><canvas id="tpsChart" aria-label="Letters practiced per second"></canvas></div></article>
+      <article class="v-panel v-mini-chart"><div class="v-panel-head"><h2>Adjustment size over the run</h2><span class="v-chart-value purple" id="lrChartValue">0.0000</span></div><div class="v-chart"><canvas id="lrChart" aria-label="Learning rate schedule"></canvas></div></article>
+    </div>
+    <div class="v-spec"><div><span>Numbers it tunes</span><strong id="paramCount">—</strong></div><div><span>Ways of looking</span><strong id="headSpec">4 ways</strong></div><div><span>Letters seen at once</span><strong>64 letters</strong></div><div><span>Letters it knows</span><strong id="vocabCount">— chars</strong></div></div>
+    <div class="v-corpus-summary"><strong id="corpusSize">Assembling practice text…</strong><br>Fables, rhymes & simple prose.<br><button class="v-text-btn" data-dialog="corpusDialog">See the practice text</button> · <button class="v-text-btn" data-dialog="aboutDialog">What am I watching?</button></div>
+    <div class="v-history"><div class="v-history-head"><span>Earlier attempts</span><span id="sampleCount">0</span></div><div class="v-history-list" id="sampleHistory"><div class="v-sample-placeholder">Samples appear here as it practices.</div></div></div>
+  </div>
+</aside>
+<div class="v-toast" id="toast" role="status"></div>
+<dialog id="aboutDialog">
+  <div class="v-dialog-head"><h2>What am I watching?</h2><button class="v-drawer-close" data-close aria-label="Close">×</button></div>
+  <div class="v-dialog-body">
+    <h3>A tiny model is learning to write, live.</h3>
+    <p>It starts with random settings, so its first writing is random letters. Then it practices: it guesses the next letter in a piece of text, checks how wrong it was, and adjusts itself a little. Repeat that thousands of times and the guesses become words, then phrases.</p>
+    <h3>Nothing is fake or pre-written.</h3>
+    <p>The page contains a small language model and a hand-written training engine. Every adjustment is computed here in your browser from real errors. The “math check” at startup compares the engine’s gradients against tiny numerical nudges and only starts if they agree.</p>
+    <h3>What the panels mean.</h3>
+    <p><strong>How wrong its guesses are:</strong> a score of its mistakes. Lower is better. The dashed line is text it has not practiced on, so it shows real learning rather than memorising.</p>
+    <p><strong>Which earlier letters it looks at:</strong> when choosing the next letter, the model can look back at earlier letters. Brighter squares mean it is paying more attention to that earlier letter.</p>
+    <p><strong>Inside its tiny memory:</strong> a map of its letter ideas and small pictures of the numbers it is changing. They move as it learns.</p>
+    <h3>Why it starts by itself.</h3>
+    <p>This page is built to be watched silently. It autoplays a short run, shows the step-0 writing beside the latest writing, and captions the stages in plain English. Open Controls any time to pause, reset, or experiment.</p>
+  </div>
+</dialog>
+<dialog id="corpusDialog">
+  <div class="v-dialog-head"><h2>The practice text</h2><button class="v-drawer-close" data-close aria-label="Close">×</button></div>
+  <div class="v-dialog-body">
+    <div class="v-dialog-stats"><div class="v-dialog-stat"><strong id="dialogCorpusSize">—</strong><span>letters total</span></div><div class="v-dialog-stat"><strong id="dialogTrainSize">—</strong><span>practice letters</span></div><div class="v-dialog-stat"><strong id="dialogValSize">—</strong><span>held-out letters</span></div><div class="v-dialog-stat"><strong id="dialogVocabSize">—</strong><span>distinct characters</span></div></div>
+    <p>The model practices on a small local corpus: original CC0 simple prose, public-domain Aesop retellings, and traditional nursery rhymes. A held-out slice is never used for practice; it is only used to check whether the model is truly learning.</p>
+    <div class="v-dialog-tabs"><button class="active" data-corpus-tab="train">Practice text</button><button data-corpus-tab="val">Held-out text</button></div>
+    <h3>Vocabulary</h3><div class="v-vocab-list" id="vocabList"></div>
+    <h3>Preview</h3><pre class="v-corpus-preview" id="corpusPreview"></pre>
+  </div>
+</dialog>
+<script type="module">
+'use strict';
+// Worker shim: replaces the original Web Worker with direct WASM calls,
+// keeping the exact message protocol the UI expects.
+import initWasm, * as wasm from './pkg/tiny_lm_rs.js?v=16';
+await initWasm();
+
+const WS = {
+    ready: false, running: false, timer: null, step: 0, ema: null, lr: 0,
+    tps: 0, elapsed: 0, norm: 0, history: [], valLoss: null,
+    baseLR: 0.004, batch: 8, temp: 0.7, sampleEvery: 25, length: 140,
+    prompt: 'The little fox', layer: 0, head: 0,
+};
+const worker = {
+    onmessage: null,
+    onerror: null,
+    postMessage(m) { handle(m); },
+};
+function post(msg) { worker.onmessage && worker.onmessage({ data: msg }); }
+
+function sendSample(manual) {
+    const text = wasm.sample_wasm(WS.prompt, WS.length, WS.temp);
+    post({ type: 'sample', step: WS.step, text, prompt: WS.prompt, loss: WS.ema, temp: WS.temp, manual });
+}
+function sendInternals() {
+    try { post({ type: 'internals', ...JSON.parse(wasm.internals_wasm(WS.layer, WS.head)) }); }
+    catch (e) { post({ type: 'error', message: 'Visualisation: ' + e.message }); }
+}
+function progressMsg() {
+    return {
+        type: 'progress', step: WS.step, loss: WS.ema, valLoss: WS.valLoss, lr: WS.lr,
+        tps: WS.tps, elapsed: WS.elapsed, norm: WS.norm, running: WS.running,
+        history: WS.history.slice(-2),
+    };
+}
+function doTrainStep() {
+    const t0 = performance.now();
+    const loss = wasm.train_step_wasm();
+    const dt = performance.now() - t0;
+    if (!Number.isFinite(loss) || !Number.isFinite(wasm.norm_wasm())) {
+        throw new Error('Non-finite loss or gradient; training stopped.');
+    }
+    WS.elapsed += dt / 1000;
+    const inst = WS.batch * 64 / (dt / 1000);
+    WS.tps = WS.tps ? 0.9 * WS.tps + 0.1 * inst : inst;
+    WS.step = wasm.step_wasm();
+    WS.lr = wasm.lr_wasm();
+    WS.ema = wasm.loss_wasm();
+    WS.norm = wasm.norm_wasm();
+    WS.history.push({ step: WS.step, loss: WS.ema, lr: WS.lr, tps: WS.tps });
+    if (WS.history.length > 6000) WS.history.splice(0, 1000);
+    if (WS.step % 50 === 0) WS.valLoss = wasm.validate_wasm();
+}
+function tick() {
+    WS.timer = null;
+    if (!WS.running) return;
+    try {
+        doTrainStep();
+        post(progressMsg());
+        if (WS.step % WS.sampleEvery === 0) sendSample(false);
+        if (WS.step % 10 === 0) sendInternals();
+    } catch (e) {
+        WS.running = false;
+        post({ type: 'error', message: e.message });
+        return;
+    }
+    WS.timer = setTimeout(tick, 0);
+}
+function stopTimer() { WS.running = false; if (WS.timer) clearTimeout(WS.timer); WS.timer = null; }
+function doReset(cfg) {
+    stopTimer();
+    const rs = wasm.reset(cfg.layers, cfg.dim, cfg.heads, cfg.context);
+    const r = JSON.parse(rs);
+    WS.step = 0; WS.ema = null; WS.lr = 0; WS.tps = 0; WS.elapsed = 0; WS.norm = 0;
+    WS.history = []; WS.valLoss = r.valLoss;
+    post({ type: 'reset', params: r.params, config: cfg, valLoss: r.valLoss });
+    sendSample(false);
+    sendInternals();
+}
+function handle(m) {
+    try {
+        if (m.type === 'init') {
+            const info = JSON.parse(wasm.init(m.trainText, m.valText, m.vocab.join(''), m.lr, m.batch, m.temp, m.prompt));
+            post({ type: 'gradient', passed: info.gradient.passed, probes: info.gradient.probes, maxError: info.gradient.maxError });
+            WS.ready = true;
+            doReset(m.config);
+            post({ type: 'ready', params: info.params, vocab: info.vocab, trainSize: info.trainSize, valSize: info.valSize });
+        } else if (m.type === 'start') {
+            if (!WS.ready || WS.running) return;
+            WS.running = true;
+            post({ type: 'status', running: true });
+            WS.timer = setTimeout(tick, 0);
+        } else if (m.type === 'pause') {
+            stopTimer();
+            post({ type: 'status', running: false });
+            post(progressMsg());
+        } else if (m.type === 'reset') {
+            doReset(m.config);
+        } else if (m.type === 'step') {
+            if (!WS.ready) return;
+            stopTimer();
+            doTrainStep();
+            post(progressMsg());
+            sendSample(false);
+            sendInternals();
+        } else if (m.type === 'config') {
+            if (m.lr !== undefined) WS.baseLR = m.lr;
+            if (m.batch !== undefined) { WS.batch = m.batch; wasm.set_batch(m.batch); }
+            if (m.temp !== undefined) WS.temp = m.temp;
+            if (m.sampleEvery !== undefined) WS.sampleEvery = m.sampleEvery;
+            if (m.length !== undefined) WS.length = m.length;
+            if (m.prompt !== undefined) { WS.prompt = m.prompt; wasm.set_prompt(m.prompt); }
+            if (m.layer !== undefined) WS.layer = m.layer;
+            if (m.head !== undefined) WS.head = m.head;
+            if (m.lr !== undefined) wasm.set_lr(m.lr);
+            if (m.temp !== undefined) wasm.set_temp(m.temp);
+            if (WS.ready) sendInternals();
+        } else if (m.type === 'sample') {
+            if (WS.ready) sendSample(true);
+        } else if (m.type === 'internals') {
+            if (WS.ready) sendInternals();
+        }
+    } catch (err) {
+        WS.running = false;
+        post({ type: 'error', message: err.message || String(err) });
+    }
+}
+
+const $=id=>document.getElementById(id);
+const SIZES=[{layers:2,dim:64,heads:4,context:64,label:'2L · 64D'},{layers:3,dim:96,heads:4,context:64,label:'3L · 96D'},{layers:4,dim:128,heads:4,context:64,label:'4L · 128D'}];
+const FABLES=[
+`The Fox and the Grapes
+A hungry fox came to a vine that hung over a garden wall. The grapes were dark and sweet, but they were far above his head. He jumped once, and then again. Each time he fell short. At last he walked away and said that the grapes were surely sour. It is easy to despise what you cannot get.`,
+`The Tortoise and the Hare
+A hare laughed at a tortoise for moving so slowly. The tortoise asked him to race. The hare ran far ahead, then lay down to sleep in the grass. The tortoise kept walking, step by step, until he reached the end. The hare woke too late. Slow and steady work may win where haste grows careless.`,
+`The Lion and the Mouse
+A lion caught a mouse and was about to eat him. The mouse begged for his life and promised to help one day. The lion laughed but let him go. Later the lion was trapped in a net. The mouse heard his roar, gnawed the ropes, and set him free. No kindness is ever too small to matter.`,
+`The Ant and the Grasshopper
+All summer the ant carried grain to her store. The grasshopper sang in the sun and asked why she worked so hard. When winter came, the grasshopper had no food. The ant shared a little, but told him that a time of play should not consume a time of preparation.`,
+`The Crow and the Pitcher
+A thirsty crow found a pitcher with a little water at the bottom. He could not reach it with his beak. He dropped in small stones, one by one, until the water rose to the top. Then he drank. Need teaches the mind to use what the hand cannot do.`,
+`The Boy Who Cried Wolf
+A shepherd boy called for help when no wolf was near. The villagers came running, and he laughed. He did it again. When a real wolf came, no one believed his cry. The sheep were scattered. A liar is not believed even when he tells the truth.`,
+`The North Wind and the Sun
+The wind and the sun argued over who was stronger. They saw a traveller in a cloak. The wind blew hard, but the traveller only wrapped the cloak more tightly. Then the sun shone warmly, and the traveller took it off. Gentleness may succeed where force fails.`,
+`The Dog and His Shadow
+A dog carried a bone across a narrow bridge. In the water he saw his own shadow and thought another dog had a larger bone. He snapped at it and lost his own. He went home hungry. Do not throw away what you have for what only seems better.`,
+`The City Mouse and the Country Mouse
+A country mouse shared barley and roots with his cousin from the city. The city mouse invited him to a fine table. But every time they began to eat, a door opened and they had to hide. The country mouse went home. A simple meal in peace is better than a feast in fear.`,
+`The Fox and the Crow
+A crow sat in a tree with a piece of cheese. A fox below praised her feathers and asked to hear her song. When she opened her beak, the cheese fell. The fox ate it and told her to beware of flatterers. Pride can make a fool of the wise.`,
+`The Miller, His Son, and the Donkey
+A miller and his son led a donkey to market. Some said they should ride, so the boy mounted. Others said the boy should walk, so they changed places. Then both rode, and others blamed them. At last they carried the donkey. Trying to please everyone may please no one.`,
+`The Goose That Laid Golden Eggs
+A farmer owned a goose that laid one golden egg each day. He grew impatient and killed her to get all the gold at once. He found nothing inside. Greed that grasps for everything may lose the steady good it already has.`,
+`The Bundle of Sticks
+A father gave his quarrelling sons a bundle of sticks and asked them to break it. They could not. He untied it and gave each a single stick. These they broke easily. United they were strong; divided they were weak.`,
+`The Hare and the Hound
+A hound chased a hare but failed to catch her. A farmer teased him for being beaten by a small creature. The hound replied that he was running for a dinner, while the hare was running for her life. Purpose gives strength to the weak.`,
+`The Wolf in Sheep's Clothing
+A wolf wrapped himself in a sheepskin and entered the fold. For a while he fed unseen among the flock. But the shepherd chose him for his supper and shut the gate. Harm disguised as harmlessness may still meet its end.`,
+`The Oak and the Reed
+A proud oak stood beside a river and mocked the reed for bending in every breeze. A storm came. The reed bowed low and survived. The oak resisted until its roots gave way. Flexibility can outlast stubborn strength.`,
+`The Horse and the Donkey
+A donkey asked a horse to take a little of his load. The horse refused. The donkey fell, and the whole load, and the skin besides, was placed on the horse. A small share of another's burden may prevent a greater one.`,
+`The Shepherd and the Sea
+A shepherd watched the calm sea and longed to sail. He sold his flock and bought cargo, but a storm took all. He returned to tending sheep. Experience is dear, but it teaches those who will learn.`,
+`The Two Pots
+An earthen pot and an iron pot travelled down a river. The earthen pot begged the iron one to keep away. If we touch, said he, I shall break, whether you mean it or not. Equals make the safest companions.`,
+`The Bat and the Weasels
+A bat fell into a weasel's nest. The weasel hated birds, so the bat said he was a mouse. Later another weasel hated mice, so the bat showed his wings. By changing his claim he escaped twice. It is wise to adapt to the company you keep.`,
+`The Farmer and the Snake
+A farmer found a snake frozen in the snow. He warmed it in his coat. When the snake revived, it bit him. He had shown pity to a dangerous nature. Kindness does not change what has not chosen to change.`,
+`The Lion in Love
+A lion asked a farmer for his daughter. The farmer said he must first cut his claws and draw his teeth. The lion agreed. Then the farmer drove him away. Love that surrenders all its strength may find itself defenceless.`,
+`The Boys and the Frogs
+Some boys threw stones into a pond for sport. The frogs asked them to stop. What is play to you, they said, is death to us. A joke may have a cost that only its victim can see.`,
+`The Astronomer
+An astronomer walked at night looking at the stars and fell into a well. A neighbour asked how he hoped to see the heavens when he could not see the ground before his feet. Attend to common things before reaching for wonders.`
+];
+const RHYMES=[
+`Twinkle, twinkle, little star,\nHow I wonder what you are.\nUp above the world so high,\nLike a diamond in the sky.`,
+`Rain, rain, go away,\nCome again another day.\nLittle children want to play,\nRain, rain, go away.`,
+`One, two, buckle my shoe;\nThree, four, knock at the door;\nFive, six, pick up sticks;\nSeven, eight, lay them straight;\nNine, ten, a good fat hen.`,
+`Hey diddle diddle,\nThe cat and the fiddle,\nThe cow jumped over the moon.\nThe little dog laughed to see such sport,\nAnd the dish ran away with the spoon.`,
+`Little Miss Muffet\nSat on a tuffet,\nEating her curds and whey;\nThere came a spider,\nWho sat down beside her,\nAnd frightened Miss Muffet away.`,
+`Jack and Jill went up the hill\nTo fetch a pail of water;\nJack fell down and broke his crown,\nAnd Jill came tumbling after.`,
+`Mary had a little lamb,\nIts fleece was white as snow;\nAnd everywhere that Mary went\nThe lamb was sure to go.`,
+`The itsy bitsy spider\nClimbed up the water spout;\nDown came the rain\nAnd washed the spider out;\nOut came the sun\nAnd dried up all the rain;\nAnd the itsy bitsy spider\nClimbed up the spout again.`,
+`Row, row, row your boat,\nGently down the stream;\nMerrily, merrily, merrily, merrily,\nLife is but a dream.`,
+`Baa, baa, black sheep,\nHave you any wool?\nYes sir, yes sir,\nThree bags full;\nOne for the master,\nAnd one for the dame,\nAnd one for the little boy\nWho lives down the lane.`,
+`Hickory dickory dock,\nThe mouse ran up the clock;\nThe clock struck one,\nThe mouse ran down,\nHickory dickory dock.`,
+`Humpty Dumpty sat on a wall,\nHumpty Dumpty had a great fall;\nAll the king's horses and all the king's men\nCould not put Humpty together again.`,
+`Little Bo-Peep has lost her sheep,\nAnd doesn't know where to find them;\nLeave them alone, and they'll come home,\nWagging their tails behind them.`,
+`Sing a song of sixpence,\nA pocket full of rye;\nFour and twenty blackbirds\nBaked in a pie;\nWhen the pie was opened\nThe birds began to sing;\nWas not that a dainty dish\nTo set before the king?`,
+`The moon doth shine as bright as day;\nCome with a whoop, and come with a call;\nCome with a good will, or come not at all.`,
+`Diddle, diddle, dumpling, my son John,\nWent to bed with his trousers on;\nOne shoe off, and one shoe on,\nDiddle, diddle, dumpling, my son John.`
+];
+function buildCorpus(){
+  const rng=mulberry32Main(202603),pick=a=>a[Math.floor(rng()*a.length)],cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  const people=['Mira','Tom','the old gardener','the little fox','the brown rabbit','the young shepherd','the baker','the sailor','the woodcutter','the traveller','the miller','the child'];
+  const places=['garden','quiet wood','riverbank','green hill','village market','old mill','meadow','harbor','orchard','stone bridge','open field','cottage'];
+  const objects=['lantern','wooden bowl','small key','blue ribbon','paper boat','warm loaf','silver bell','smooth stone','little spade','brown basket','red scarf','glass jar'];
+  const weather=['The morning was clear','A soft rain fell','The wind was gentle','The sun was warm','A thin mist lay on the grass','The evening was quiet','The sky was bright','A cool breeze moved through the trees'];
+  const observations=['heard a sound near the gate','saw a light in the window','found a path through the grass','noticed a bird on the wall','watched the water move','listened to the distant bell','looked up at the changing sky','waited beside the old tree'];
+  const actions=['shared the bread with a friend','put the tool back in its place','asked a question and listened','took the longer path home','helped a neighbour carry water','sat down to rest a while','opened the door and went in','gathered the fallen branches'];
+  const lessons=['A small kindness can travel a long way','Patience often opens a door that hurry cannot','What is shared is not lost','The quiet answer is sometimes the best','A little care makes a heavy task light','There is more than one way to reach home','Good work begins with paying attention','A friend in need is a friend indeed'];
+  const times=['One morning','In the spring','After the rain','At the end of the day','When the bell rang','Before the sun rose','On a quiet afternoon','As the leaves turned'];
+  const docs=[...FABLES,...RHYMES];
+  for(let i=0;i<1000;i++){const person=pick(people),place=pick(places),object=pick(objects),w=pick(weather),obs=pick(observations),act=pick(actions),lesson=pick(lessons),time=pick(times),P=cap(person);let d;
+    switch(i%6){
+      case 0:d=`${time}, ${person} went to the ${place} with a ${object}. ${w}. ${P} ${obs} and ${act}. ${lesson}.`;break;
+      case 1:d=`The ${object} lay beside the ${place}. ${P} picked it up and turned it over. ${w}. ${P} ${obs}, then ${act}. "${lesson}," said ${person}.`;break;
+      case 2:d=`${P} sat in the ${place} and watched the ${object}. "What shall we do today?" asked a friend. ${P} ${obs}. Together they ${act}. ${w}, and ${lesson.toLowerCase()}.`;break;
+      case 3:d=`${w} over the ${place}. ${P} carried a ${object} along the path. A neighbour called out, and ${person} stopped to listen. ${P} ${obs}. Before going home, ${person} ${act}. ${lesson}.`;break;
+      case 4:d=`There was once a ${object} in the ${place}. ${P} found it ${time.toLowerCase()}. ${w}. ${P} ${obs} and thought for a moment. Then ${person} ${act}. From that day on, ${lesson.toLowerCase()}.`;break;
+      default:d=`${P} and a friend walked to the ${place}. ${w}. One carried a ${object}; the other carried bread. They ${obs}. When they rested, they ${act}. "${lesson}," said the friend, and ${person} agreed.`;
+    }
+    docs.push(d);
+  }
+  for(let i=docs.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[docs[i],docs[j]]=[docs[j],docs[i]];}
+  const cut=Math.floor(docs.length*0.9),trainText=docs.slice(0,cut).join('\n\n'),valText=docs.slice(cut).join('\n\n');
+  const vocab=Array.from(new Set(trainText)).sort();const allowed=new Set(vocab);const cleanVal=Array.from(valText).map(c=>allowed.has(c)?c:' ').join('');
+  return{trainText,valText:cleanVal,vocab,docs:docs.length};
+}
+function mulberry32Main(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const corpus=buildCorpus();
+const state={ready:false,running:false,step:0,loss:null,valLoss:null,lr:0,tps:0,elapsed:0,history:[],valHistory:[],samples:[],internals:null,params:0,sizeIndex:0,pendingSize:null,lastHistoryStep:0,baseLR:0.004,batch:8,temp:0.7,sampleEvery:25,length:140,prompt:'The little fox',layer:0,head:0,gradient:null};
+
+let dirty=true,lastDraw=0,promptTimer=null,toastTimer=null,typingTimer=null,autoplayTimer=null,titleTimer=null,milestoneTimer=null,flashTimer=null,initialSample=null,firstWord=null,stageIndex=0;
+const reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wordSet=new Set((corpus.trainText.toLowerCase().match(/[a-z]{3,}/g)||[]));
+const STAGES=[
+  {text:'It starts knowing nothing: random letters.'},
+  {text:'It learns which letters are common.'},
+  {text:'Now it forms real words.'},
+  {text:'Now it strings words into phrases.'},
+  {text:'It keeps practicing: fewer mistakes, smoother sentences.'}
+];
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600);}
+function fmt(n,d=0){return n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});}
+function compact(n){return n>=1000?(n/1000).toFixed(n>=10000?0:1)+'k':Math.round(n).toString();}
+function showMilestone(text){const el=$('milestone');el.textContent=text;el.classList.add('show');$('hero').classList.remove('flash');void $('hero').offsetWidth;$('hero').classList.add('flash');clearTimeout(milestoneTimer);clearTimeout(flashTimer);milestoneTimer=setTimeout(()=>el.classList.remove('show'),3600);flashTimer=setTimeout(()=>$('hero').classList.remove('flash'),1300);}
+function setStage(i){if(i<=stageIndex)return;stageIndex=i;$('stageCaption').textContent=STAGES[i].text;showMilestone(STAGES[i].text);}
+function evaluateStage(){const l=state.loss;let i=0;if(l!=null&&l<3.2)i=1;if(firstWord||(l!=null&&l<2.1))i=Math.max(i,2);if(l!=null&&l<1.15)i=Math.max(i,3);if(l!=null&&l<0.65)i=Math.max(i,4);if(i>stageIndex)setStage(i);}
+function typeInto(el,text){clearInterval(typingTimer);if(reducedMotion){el.textContent=text;return;}let i=0;el.textContent='';typingTimer=setInterval(()=>{i+=1;el.textContent=text.slice(0,i);if(i>=text.length)clearInterval(typingTimer);},12);}
+function setRunning(r){state.running=r;$('runStatus').classList.toggle('running',r);$('runStatus').classList.remove('error');$('statusText').textContent=r?'Learning live':state.step>0?'Paused':'Ready';$('startLabel').textContent=r?'Pause':state.step>0?'Resume':'Start';$('startIcon').setAttribute('d',r?'M4 2h3v12H4zM10 2h3v12h-3z':'M4 2.5v11l9-5.5z');dirty=true;}
+function updateMetrics(){ $('bigStep').textContent=fmt(state.step);const m=Math.floor(state.elapsed/60),s=Math.floor(state.elapsed%60);$('bigTime').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('tpsNote').textContent=compact(state.tps)+' letters/sec';const pct=Math.min(100,state.step/3000*100);$('progressBar').style.width=pct+'%';$('progressPct').textContent=Math.round(pct)+'%';$('progressTrack').setAttribute('aria-valuenow',String(Math.min(3000,state.step)));$('tpsChartValue').textContent=compact(state.tps);$('lrChartValue').textContent=state.lr.toFixed(4);$('lossEmpty').style.display=state.history.length?'none':'flex';}
+function addSample(m){
+  if(m.step===0){initialSample={prompt:m.prompt,text:m.text};$('thenPrompt').textContent=m.prompt;$('thenText').textContent=m.text;$('nowPrompt').textContent=m.prompt;$('nowText').textContent=m.text;$('nowTag').textContent='STEP 0';clearInterval(typingTimer);}
+  else{$('nowPrompt').textContent=m.prompt;$('nowTag').textContent='STEP '+fmt(m.step);typeInto($('nowText'),m.text);if(!firstWord){const words=m.text.toLowerCase().match(/[a-z]{3,}/g)||[];for(const w of words){if(wordSet.has(w)){firstWord=w;showMilestone('First real word: “'+w+'”');if(stageIndex<2)setStage(2);break;}}}}
+  const history=$('sampleHistory');const placeholder=history.querySelector('.v-sample-placeholder');if(placeholder)placeholder.remove();const entry=document.createElement('div');entry.className='v-sample-entry';const meta=document.createElement('div');meta.className='v-sample-meta';const tag=document.createElement('span');tag.className='v-step-tag';tag.textContent=m.step===0?'STEP 0 · RANDOM':'STEP '+fmt(m.step)+(m.manual?' · MANUAL':'');const loss=document.createElement('span');loss.className='v-sample-loss';loss.textContent=m.loss==null?'untrained':'mistakes '+m.loss.toFixed(2);meta.append(tag,loss);const text=document.createElement('pre');text.className='v-sample-text';const p=document.createElement('span');p.className='v-prompt-part';p.textContent=m.prompt;text.append(p,document.createTextNode(m.text));entry.append(meta,text);history.prepend(entry);while(history.children.length>30)history.lastChild.remove();state.samples.unshift({step:m.step,text:m.text,prompt:m.prompt,loss:m.loss,temp:m.temp,manual:m.manual});if(state.samples.length>40)state.samples.pop();$('sampleCount').textContent=state.samples.length+(state.samples.length===1?' attempt':' attempts');
+}
+function hideTitleAndStart(){if(!state.ready||state.running||state.step>0)return;$('titleCard').classList.add('hide');setTimeout(()=>{$('titleCard').hidden=true;worker.postMessage({type:'start'});},650);}
+function cancelAutoplay(){clearTimeout(autoplayTimer);clearTimeout(titleTimer);autoplayTimer=null;titleTimer=null;}
+worker.onmessage=e=>{const m=e.data;
+  if(m.type==='gradient'){state.gradient=m;$('gradientText').textContent='math check: passed';$('gradientCheck').title=m.probes+' finite-difference probes · max relative error '+m.maxError.toExponential(2);$('gradientCheck').classList.remove('failed');}
+  else if(m.type==='ready'){state.ready=true;state.params=m.params;$('startBtn').disabled=false;$('resetBtn').disabled=false;$('stepBtn').disabled=false;$('sampleBtn').disabled=false;$('generateBtn').disabled=false;$('paramCount').textContent=compact(m.params);$('vocabCount').textContent=m.vocab+' chars';document.documentElement.dataset.ready='true';setRunning(false);sendConfig();if(!autoplayTimer&&!titleTimer){titleTimer=setTimeout(()=>{titleTimer=null;autoplayTimer=setTimeout(()=>{autoplayTimer=null;hideTitleAndStart();},2200);},300);}}
+  else if(m.type==='reset'){state.step=0;state.loss=null;state.valLoss=m.valLoss;state.lr=0;state.tps=0;state.elapsed=0;state.history=[];state.valHistory=[{step:0,loss:m.valLoss}];state.samples=[];state.lastHistoryStep=0;state.params=m.params;firstWord=null;stageIndex=0;$('stageCaption').textContent=STAGES[0].text;$('milestone').classList.remove('show');$('sampleHistory').innerHTML='<div class="v-sample-placeholder">Samples appear here as it practices.</div>';$('sampleCount').textContent='0 attempts';$('paramCount').textContent=compact(m.params);$('headSpec').textContent=m.config.heads+' ways';const ls=$('layerSelect');ls.innerHTML='';for(let i=0;i<m.config.layers;i++){const o=document.createElement('option');o.value=i;o.textContent='Layer '+(i+1)+' (depth)';ls.appendChild(o);}state.layer=0;ls.value='0';const hs=$('headSelect');hs.innerHTML='';for(let i=0;i<m.config.heads;i++){const o=document.createElement('option');o.value=i;o.textContent='Head '+(i+1)+' (view)';hs.appendChild(o);}state.head=0;hs.value='0';setRunning(false);dirty=true;}
+  else if(m.type==='progress'){state.step=m.step;state.loss=m.loss;state.valLoss=m.valLoss;state.lr=m.lr;state.tps=m.tps;state.elapsed=m.elapsed;for(const h of m.history||[]){if(h.step>state.lastHistoryStep){state.history.push(h);state.lastHistoryStep=h.step;}}if(m.valLoss!=null&&(m.step===0||m.step%50===0)){const last=state.valHistory[state.valHistory.length-1];if(!last||last.step!==m.step)state.valHistory.push({step:m.step,loss:m.valLoss});}evaluateStage();dirty=true;}
+  else if(m.type==='status')setRunning(m.running);
+  else if(m.type==='sample')addSample(m);
+  else if(m.type==='internals'){state.internals=m;drawInternals();}
+  else if(m.type==='error'){setRunning(false);$('runStatus').classList.add('error');$('statusText').textContent='Error';$('titleSub').textContent=m.message;$('gradientText').textContent=state.gradient?'math check: passed':'math check: failed';if(!state.gradient)$('gradientCheck').classList.add('failed');toast(m.message);}
+};
+worker.onerror=e=>{$('statusText').textContent='Worker error';$('titleSub').textContent=e.message||'Worker failed';toast('Worker failed to start. Try a current browser.');};
+function sendConfig(){worker.postMessage({type:'config',lr:state.baseLR,batch:state.batch,temp:state.temp,sampleEvery:state.sampleEvery,length:state.length,prompt:state.prompt,layer:state.layer,head:state.head});}
+$('startBtn').addEventListener('click',()=>{if(!state.ready)return;cancelAutoplay();$('titleCard').classList.add('hide');$('titleCard').hidden=true;worker.postMessage({type:state.running?'pause':'start'});});
+$('resetBtn').addEventListener('click',()=>{cancelAutoplay();const idx=state.pendingSize==null?state.sizeIndex:state.pendingSize;state.sizeIndex=idx;state.pendingSize=null;$('sizeSlider').value=idx;$('sizeOutput').textContent=SIZES[idx].label;$('sizeHelp').textContent='Reset to apply a new size.';$('sizeHelp').classList.remove('pending');worker.postMessage({type:'reset',config:SIZES[idx]});toast('Fresh random weights. The story starts again.');});
+$('stepBtn').addEventListener('click',()=>{cancelAutoplay();worker.postMessage({type:'step'});});
+$('sampleBtn').addEventListener('click',()=>worker.postMessage({type:'sample'}));
+$('generateBtn').addEventListener('click',()=>{state.prompt=$('promptInput').value;sendConfig();worker.postMessage({type:'sample'});});
+$('lrSlider').addEventListener('input',e=>{state.baseLR=+e.target.value;$('lrOutput').textContent=state.baseLR.toFixed(4);sendConfig();dirty=true;});
+$('batchSlider').addEventListener('input',e=>{state.batch=+e.target.value;$('batchOutput').textContent=state.batch;sendConfig();});
+$('sizeSlider').addEventListener('input',e=>{const idx=+e.target.value;$('sizeOutput').textContent=SIZES[idx].label;if(idx!==state.sizeIndex){state.pendingSize=idx;$('sizeHelp').textContent='Reset needed to apply '+SIZES[idx].label+'.';$('sizeHelp').classList.add('pending');}else{state.pendingSize=null;$('sizeHelp').textContent='Reset to apply a new size.';$('sizeHelp').classList.remove('pending');}});
+$('tempSlider').addEventListener('input',e=>{state.temp=+e.target.value;$('tempOutput').textContent=state.temp.toFixed(2);sendConfig();});
+$('sampleEvery').addEventListener('change',e=>{state.sampleEvery=+e.target.value;sendConfig();});
+$('sampleLength').addEventListener('change',e=>{state.length=+e.target.value;sendConfig();});
+$('promptInput').addEventListener('input',e=>{state.prompt=e.target.value;clearTimeout(promptTimer);promptTimer=setTimeout(sendConfig,180);});
+$('layerSelect').addEventListener('change',e=>{state.layer=+e.target.value;sendConfig();});
+$('headSelect').addEventListener('change',e=>{state.head=+e.target.value;sendConfig();});
+function openDrawer(open){$('controlsDrawer').hidden=!open;$('controlsToggle').setAttribute('aria-expanded',String(open));if(open){dirty=true;drawCharts();}}
+$('controlsToggle').addEventListener('click',()=>openDrawer($('controlsDrawer').hidden));
+$('controlsClose').addEventListener('click',()=>openDrawer(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')openDrawer(false);});
+function setupCanvas(canvas){const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,rect.width),h=Math.max(1,rect.height);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);return{ctx,w,h};}
+function chartFrame(ctx,w,h,pad){ctx.strokeStyle='#223140';ctx.lineWidth=1;ctx.font='11px '+getComputedStyle(document.body).getPropertyValue('--mono');ctx.fillStyle='#8fa2b3';return pad;}
+function drawLoss(){const{ctx,w,h}=setupCanvas($('lossChart')),pad={l:42,r:14,t:12,b:34};chartFrame(ctx,w,h,pad);const all=state.history.concat(state.valHistory);let mn=0.5,mx=5;for(const p of all){if(p.loss>0){mn=Math.min(mn,p.loss);mx=Math.max(mx,p.loss);}}mn=Math.max(0.05,mn*0.82);mx=mx*1.12;const xMax=Math.max(100,state.step),X=s=>pad.l+(w-pad.l-pad.r)*s/xMax,Y=v=>pad.t+(h-pad.t-pad.b)*(1-(Math.log(v)-Math.log(mn))/(Math.log(mx)-Math.log(mn)));const ticks=[];for(let dec=0.01;dec<=100;dec*=10)for(const m of[1,2,5]){const v=dec*m;if(v>=mn&&v<=mx)ticks.push(v);}ctx.textAlign='right';ctx.textBaseline='middle';for(const v of ticks){const y=Y(v);ctx.strokeStyle='#1d2a37';ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillStyle='#8fa2b3';ctx.fillText(v<1?v.toFixed(1):String(v),pad.l-7,y);}ctx.textAlign='center';ctx.textBaseline='top';for(let i=0;i<=4;i++){const s=xMax*i/4,x=X(s);ctx.fillText(compact(Math.round(s)),x,h-pad.b+7);}ctx.textAlign='center';ctx.fillText('practice rounds',(pad.l+w-pad.r)/2,h-9);
+  function line(data,color,dash){if(!data.length)return;ctx.save();ctx.beginPath();ctx.rect(pad.l,pad.t,w-pad.l-pad.r,h-pad.t-pad.b);ctx.clip();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(dash);ctx.beginPath();data.forEach((p,i)=>{const x=X(p.step),y=Y(Math.max(mn,p.loss));i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();ctx.setLineDash([]);if(data.length===1){ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(data[0].step),Y(data[0].loss),3,0,7);ctx.fill();}ctx.restore();}
+  line(state.valHistory,'#fbbf24',[5,4]);line(state.history,'#5eead4',[]);
+}
+function drawMini(canvasId,data,key,color,ymax,fullSchedule){const{ctx,w,h}=setupCanvas($(canvasId)),pad={l:38,r:10,t:8,b:20};chartFrame(ctx,w,h,pad);const xMax=fullSchedule?Math.max(3000,state.step):Math.max(100,state.step),X=s=>pad.l+(w-pad.l-pad.r)*s/xMax,Y=v=>pad.t+(h-pad.t-pad.b)*(1-v/ymax);ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle='#8fa2b3';for(const f of[0,0.5,1]){const v=ymax*f,y=Y(v);ctx.strokeStyle='#1d2a37';ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText(key==='lr'?v.toFixed(3):compact(v),pad.l-5,y);}ctx.textAlign='center';ctx.textBaseline='top';for(const f of[0,0.5,1])ctx.fillText(compact(Math.round(xMax*f)),X(xMax*f),h-pad.b+5);
+  if(fullSchedule){ctx.strokeStyle='#a78bfa55';ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.beginPath();for(let s=0;s<=xMax;s+=20){const lr=scheduleMain(s),x=X(s),y=Y(lr);s?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.setLineDash([]);}
+  if(data.length){ctx.beginPath();data.forEach((p,i)=>{const x=X(p.step),y=Y(Math.min(ymax,p[key]));i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.stroke();if(!fullSchedule){ctx.lineTo(X(data[data.length-1].step),Y(0));ctx.lineTo(X(data[0].step),Y(0));ctx.closePath();ctx.fillStyle=color+'18';ctx.fill();}const last=data[data.length-1];ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(last.step),Y(Math.min(ymax,last[key])),2.5,0,7);ctx.fill();}
+}
+function scheduleMain(step){const base=state.baseLR,warm=30,total=3000;if(step<=warm)return base*step/warm;const t=Math.min(1,(step-warm)/(total-warm));return base*(0.1+0.9*0.5*(1+Math.cos(Math.PI*t)));}
+function drawCharts(){drawLoss();const maxTps=Math.max(100,...state.history.map(p=>p.tps))*1.15;drawMini('tpsChart',state.history,'tps','#5eead4',maxTps,false);drawMini('lrChart',state.history,'lr','#a78bfa',Math.max(0.0001,state.baseLR*1.12),true);}
+function tokenColor(c){if(/[aeiouAEIOU]/.test(c))return'#5eead4';if(/[a-zA-Z]/.test(c))return'#93c5fd';if(/[0-9\s]/.test(c))return'#91a2b3';return'#fbbf24';}
+function lerpColor(a,b,t){return'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')';}
+function drawAttention(){const a=state.internals&&state.internals.attention;if(!a)return;const{ctx,w,h}=setupCanvas($('attentionCanvas')),left=24,top=18,T=a.T,cw=(w-left-6)/T,ch=(h-top-6)/T;ctx.font='10px '+getComputedStyle(document.body).getPropertyValue('--mono');ctx.textAlign='center';ctx.textBaseline='middle';const every=T>20?2:1;for(let i=0;i<T;i++){for(let j=0;j<T;j++){const p=j>i?0:a.matrix[i*T+j];ctx.fillStyle=j>i?'#0d151e':lerpColor([18,32,43],[94,234,212],Math.pow(p,0.75));ctx.fillRect(left+j*cw,top+i*ch,Math.max(1,cw-0.6),Math.max(1,ch-0.6));}if(i%every===0){ctx.fillStyle='#b8c7d4';ctx.fillText(a.tokens[i]===' '?'␣':a.tokens[i],left+i*cw+cw/2,top/2);ctx.fillText(a.tokens[i]===' '?'␣':a.tokens[i],left/2,top+i*ch+ch/2);}}a._geom={left,top,cw,ch};}
+$('attentionCanvas').addEventListener('pointermove',e=>{const a=state.internals&&state.internals.attention;if(!a||!a._geom)return;const r=e.currentTarget.getBoundingClientRect(),g=a._geom,j=Math.floor((e.clientX-r.left-g.left)/g.cw),i=Math.floor((e.clientY-r.top-g.top)/g.ch),tip=$('attentionTooltip');if(i<0||j<0||i>=a.T||j>=a.T||j>i){tip.style.display='none';return;}const q=a.tokens[i]===' '?'space':a.tokens[i],k=a.tokens[j]===' '?'space':a.tokens[j];tip.textContent=q+' → '+k+'  '+a.matrix[i*a.T+j].toFixed(3);tip.style.display='block';tip.style.left=Math.min(r.width-150,Math.max(0,e.clientX-r.left+8))+'px';tip.style.top=Math.max(0,e.clientY-r.top-28)+'px';});
+$('attentionCanvas').addEventListener('pointerleave',()=>$('attentionTooltip').style.display='none');
+function drawPCA(){const p=state.internals&&state.internals.pca;if(!p)return;const{ctx,w,h}=setupCanvas($('embeddingCanvas'));let mx=0.01;for(const pt of p.points)mx=Math.max(mx,Math.abs(pt[0]),Math.abs(pt[1]));mx*=1.18;const X=x=>w/2+x/mx*(w/2-17),Y=y=>h/2-y/mx*(h/2-15);ctx.strokeStyle='#223140';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(10,h/2);ctx.lineTo(w-10,h/2);ctx.moveTo(w/2,8);ctx.lineTo(w/2,h-8);ctx.stroke();ctx.font='10px '+getComputedStyle(document.body).getPropertyValue('--mono');ctx.textAlign='left';ctx.textBaseline='middle';for(let i=0;i<p.points.length;i++){const c=corpus.vocab[i],x=X(p.points[i][0]),y=Y(p.points[i][1]);ctx.fillStyle=tokenColor(c);ctx.beginPath();ctx.arc(x,y,2.4,0,7);ctx.fill();ctx.fillText(c===' '?'␣':c,x+3,y-4);}}
+function drawWeight(id,cropData){const canvas=$(id),ctx=canvas.getContext('2d'),img=ctx.createImageData(32,32),mx=Math.max(0.001,cropData.max);for(let i=0;i<1024;i++){const v=cropData.data[i]/mx,t=Math.min(1,Math.abs(v)),base=[17,25,35],end=v<0?[96,165,250]:[251,191,36];for(let c=0;c<3;c++)img.data[i*4+c]=Math.round(base[c]+(end[c]-base[c])*t);img.data[i*4+3]=255;}ctx.putImageData(img,0,0);}
+function drawInternals(){if(!state.internals)return;drawAttention();drawPCA();const w=state.internals.weights;drawWeight('weightEmb',w.emb);drawWeight('weightQkv',w.qkv);drawWeight('weightMlp',w.mlp);$('weightDrift').textContent=w.drift.toFixed(1)+'%';}
+function frame(t){if(dirty&&t-lastDraw>120){updateMetrics();drawCharts();dirty=false;lastDraw=t;}requestAnimationFrame(frame);}requestAnimationFrame(frame);
+const ro=new ResizeObserver(()=>{dirty=true;drawInternals();});document.querySelectorAll('canvas').forEach(c=>ro.observe(c));
+function fillCorpusDialog(){const total=corpus.trainText.length+corpus.valText.length;$('dialogCorpusSize').textContent=fmt(total);$('dialogTrainSize').textContent=fmt(corpus.trainText.length);$('dialogValSize').textContent=fmt(corpus.valText.length);$('dialogVocabSize').textContent=corpus.vocab.length;$('corpusSize').textContent=(total/1024).toFixed(1)+' KB of local text';const counts=new Map();for(const c of corpus.trainText)counts.set(c,(counts.get(c)||0)+1);const list=$('vocabList');list.innerHTML='';for(const c of corpus.vocab){const chip=document.createElement('span');chip.className='v-vocab-chip';chip.textContent=c===' '?'␣':c==='\n'?'↵':c;const small=document.createElement('small');small.textContent=fmt(counts.get(c)||0);chip.appendChild(small);list.appendChild(chip);}$('corpusPreview').textContent=corpus.trainText.slice(0,14000)+'\n\n… preview truncated; the full corpus is used for training.';}
+document.querySelectorAll('[data-dialog]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.dialog;if(id==='corpusDialog')fillCorpusDialog();$(id).showModal();}));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}}));
+document.querySelectorAll('[data-corpus-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-corpus-tab]').forEach(x=>x.classList.toggle('active',x===b));const text=b.dataset.corpusTab==='train'?corpus.trainText:corpus.valText;$('corpusPreview').textContent=text.slice(0,14000)+'\n\n… preview truncated.';}));
+fillCorpusDialog();updateMetrics();
+worker.postMessage({type:'init',trainText:corpus.trainText,valText:corpus.valText,vocab:corpus.vocab,config:SIZES[0],lr:state.baseLR,batch:state.batch,prompt:state.prompt,temp:state.temp,sampleEvery:state.sampleEvery,length:state.length});
+window.__smallLanguage={getState:()=>({ready:state.ready,running:state.running,step:state.step,loss:state.loss,valLoss:state.valLoss,lr:state.lr,tps:state.tps,elapsed:state.elapsed,gradient:state.gradient,params:state.params,history:state.history.slice(),valHistory:state.valHistory.slice(),samples:state.samples.slice(),internals:state.internals,corpus:{train:corpus.trainText.length,val:corpus.valText.length,vocab:corpus.vocab.length,docs:corpus.docs},stage:stageIndex,firstWord,initialSample}),worker};
+</script>
+</body>
+</html>
