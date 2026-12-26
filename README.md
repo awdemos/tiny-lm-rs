@@ -61,3 +61,12 @@ Exact numbers move as the code changes, so read them off a run rather than trust
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+
+---
+
+## Related book
+
+**[CUDA Rust in Practice](https://leanpub.com/cuda-rust-in-practice)** by Andrew White: 32 chapters plus 7 appendices on writing SIMT and tensor-core GPU kernels in Rust with cuda-oxide and cuTile-rs: ownership, warps, tiling, GEMM, and fused attention.
+
+Read the free sample and details on [Leanpub](https://leanpub.com/cuda-rust-in-practice). Launch coupon link ($15, 100 copies): https://leanpub.com/cuda-rust-in-practice/c/CR15
