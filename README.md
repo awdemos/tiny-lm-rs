@@ -1,5 +1,7 @@
 # tiny-lm-rs
 
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/awdemos)
+
 A Rust port of tiny-lm, a small GPT-style language model that trains live in the browser. The model is written in Rust, compiled to WebAssembly (WASM), and driven from the demo page through a small JavaScript shim, so the training loop runs in WASM instead of plain JavaScript.
 
 ## What it does
